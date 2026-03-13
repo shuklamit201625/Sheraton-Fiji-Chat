@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sheraton Fiji — Guest Concierge</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Nunito+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ocean: #006B8F;
+    --ocean-dark: #004F6B;
+    --ocean-deep: #003348;
+    --sand: #F5EDD8;
+    --sand-dark: #E8D9B8;
+    --coral: #E8714A;
+    --palm: #2E7D52;
+    --surface: #FFFFFF;
+    --card-bg: #F8F4EC;
+    --border: rgba(0,107,143,0.15);
+    --text: #1A2A35;
+    --muted: #7A8F99;
+    --bubble-bot: #EEF6FA;
+    --bubble-user: #006B8F;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: linear-gradient(160deg, #004F6B 0%, #006B8F 40%, #2E7D52 100%);
+    font-family: 'Nunito Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  /* Tropical bg pattern */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(circle at 15% 85%, rgba(46,125,82,0.3) 0%, transparent 40%),
+                      radial-gradient(circle at 85% 15%, rgba(232,113,74,0.15) 0%, transparent 35%),
+                      radial-gradient(circle at 50% 50%, rgba(0,107,143,0.2) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    width: 100%;
+    max-width: 460px;
+    height: 88vh;
+    max-height: 760px;
+    display: flex;
+    flex-direction: column;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.1);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, var(--ocean-deep) 0%, var(--ocean-dark) 60%, var(--ocean) 100%);
+    padding: 18px 20px 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header::after {
+    content: '🌴';
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 36px;
+    opacity: 0.2;
+  }
+
+  .header-logo {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 22px;
+  }
+
+  .header-info { flex: 1; }
+
+  .header-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: #FFFFFF;
+    line-height: 1.2;
+  }
+
+  .header-sub {
+    font-size: 11px;
+    color: rgba(255,255,255,0.6);
+    font-weight: 300;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    margin-top: 3px;
+  }
+
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.7);
+    margin-right: 40px;
+  }
+  .status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #5CDB95;
+    box-shadow: 0 0 6px rgba(92,219,149,0.8);
+  }
+
+  /* Quick chips */
+  .chips {
+    background: var(--sand);
+    padding: 10px 14px;
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .chips::-webkit-scrollbar { display: none; }
+
+  .chip {
+    flex-shrink: 0;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: white;
+    color: var(--ocean-dark);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    font-family: 'Nunito Sans', sans-serif;
+  }
+  .chip:hover { background: var(--ocean); color: white; border-color: var(--ocean); }
+
+  /* Chat */
+  .chat {
+    flex: 1;
+    background: var(--sand);
+    overflow-y: auto;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .msg { display: flex; gap: 8px; animation: slideUp 0.3s ease; }
+  .msg.user { flex-direction: row-reverse; }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .avatar {
+    width: 32px; height: 32px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    align-self: flex-end;
+  }
+
+  .bot .avatar {
+    background: linear-gradient(135deg, var(--ocean), var(--ocean-dark));
+    box-shadow: 0 4px 12px rgba(0,107,143,0.3);
+  }
+
+  .user .avatar {
+    background: var(--sand-dark);
+    font-size: 13px;
+  }
+
+  .bubble {
+    max-width: 80%;
+    padding: 11px 15px;
+    border-radius: 16px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    font-weight: 400;
+  }
+
+  .bot .bubble {
+    background: white;
+    color: var(--text);
+    border-bottom-left-radius: 4px;
+    box-shadow: 0 2px 12px rgba(0,51,72,0.08);
+  }
+
+  .user .bubble {
+    background: var(--ocean);
+    color: white;
+    border-bottom-right-radius: 4px;
+    box-shadow: 0 2px 12px rgba(0,107,143,0.3);
+  }
+
+  .bubble strong { color: var(--ocean-dark); font-weight: 600; }
+  .user .bubble strong { color: rgba(255,255,255,0.9); }
+
+  /* Welcome banner */
+  .welcome-banner {
+    background: linear-gradient(135deg, var(--ocean-dark), var(--palm));
+    border-radius: 14px;
+    padding: 14px 16px;
+    color: white;
+    text-align: center;
+    margin-bottom: 4px;
+  }
+  .bula { font-size: 22px; font-family: 'Playfair Display', serif; font-style: italic; margin-bottom: 4px; }
+  .welcome-sub { font-size: 12px; opacity: 0.8; font-weight: 300; }
+
+  /* Cards */
+  .card-scroll {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-top: 10px;
+    padding-bottom: 2px;
+  }
+  .card-scroll::-webkit-scrollbar { display: none; }
+
+  .venue-card {
+    flex-shrink: 0;
+    width: 140px;
+    background: var(--card-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .venue-card:hover { border-color: var(--ocean); background: white; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,107,143,0.15); }
+
+  .vc-icon { font-size: 22px; margin-bottom: 7px; }
+  .vc-name { font-size: 12.5px; font-weight: 600; color: var(--ocean-dark); margin-bottom: 3px; }
+  .vc-sub { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+  .list-cards { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
+
+  .list-card {
+    background: var(--card-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.2s;
+  }
+  .list-card:hover { border-color: var(--ocean); background: white; }
+  .list-card .lc-icon { font-size: 18px; flex-shrink: 0; }
+  .list-card .lc-info { flex: 1; }
+  .list-card .lc-name { font-size: 12.5px; font-weight: 600; color: var(--text); }
+  .list-card .lc-sub { font-size: 11px; color: var(--muted); }
+  .list-card .lc-arrow { color: var(--muted); font-size: 12px; }
+
+  /* Booking form */
+  .book-form {
+    background: var(--card-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .form-label {
+    font-size: 10.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .form-input, .form-select {
+    width: 100%;
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 11px;
+    color: var(--text);
+    font-size: 13px;
+    font-family: 'Nunito Sans', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-input:focus, .form-select:focus { border-color: var(--ocean); }
+  .form-select option { background: white; }
+
+  .form-btn {
+    background: linear-gradient(135deg, var(--ocean), var(--ocean-dark));
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Nunito Sans', sans-serif;
+    letter-spacing: 0.5px;
+    transition: opacity 0.2s;
+  }
+  .form-btn:hover { opacity: 0.88; }
+
+  /* Typing */
+  .typing-dots { display: flex; gap: 4px; padding: 12px 15px; }
+  .typing-dots span {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--ocean);
+    opacity: 0.4;
+    animation: pulse 1.2s infinite;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes pulse {
+    0%, 60%, 100% { opacity: 0.3; transform: scale(1); }
+    30% { opacity: 1; transform: scale(1.2); }
+  }
+
+  /* Input bar */
+  .input-bar {
+    background: white;
+    border-top: 1px solid var(--border);
+    padding: 12px 14px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .msg-input {
+    flex: 1;
+    background: var(--sand);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 13.5px;
+    font-family: 'Nunito Sans', sans-serif;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .msg-input:focus { border-color: var(--ocean); background: white; }
+  .msg-input::placeholder { color: var(--muted); }
+
+  .send-btn {
+    width: 42px; height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--ocean), var(--ocean-dark));
+    border: none;
+    cursor: pointer;
+    color: white;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity 0.2s;
+    box-shadow: 0 4px 12px rgba(0,107,143,0.35);
+    flex-shrink: 0;
+  }
+  .send-btn:hover { opacity: 0.85; }
+
+  .powered {
+    text-align: center;
+    font-size: 10px;
+    color: rgba(255,255,255,0.45);
+    margin-top: 8px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    position: relative; z-index: 1;
+  }
+
+  .confirm-badge {
+    display: inline-block;
+    background: #E6F7EE;
+    color: var(--palm);
+    border: 1px solid rgba(46,125,82,0.2);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-logo">🌺</div>
+    <div class="header-info">
+      <div class="header-name">Sheraton Fiji Golf & Beach Resort</div>
+      <div class="header-sub">Guest Concierge · Denarau Island</div>
+    </div>
+    <div class="status">
+      <div class="status-dot"></div>
+      Live
+    </div>
+  </div>
+
+  <!-- Chips -->
+  <div class="chips">
+    <button class="chip" onclick="quickSend('Dining & restaurants')">🍽️ Dining</button>
+    <button class="chip" onclick="quickSend('Spa & wellness')">💆 Spa</button>
+    <button class="chip" onclick="quickSend('Activities & leisure')">🏊 Activities</button>
+    <button class="chip" onclick="quickSend('Golf')">⛳ Golf</button>
+    <button class="chip" onclick="quickSend('Kids Club')">👧 Kids</button>
+    <button class="chip" onclick="quickSend('Local attractions')">🗺️ Explore</button>
+    <button class="chip" onclick="quickSend('Resort facilities')">🏨 Facilities</button>
+  </div>
+
+  <!-- Chat -->
+  <div class="chat" id="chat">
+
+    <div class="welcome-banner">
+      <div class="bula">Bula Vinaka! 🌺</div>
+      <div class="welcome-sub">Welcome to Sheraton Fiji Golf & Beach Resort</div>
+    </div>
+
+    <div class="msg bot">
+      <div class="avatar">🌺</div>
+      <div class="bubble">
+        I'm your personal AI concierge, here to make your stay extraordinary.<br><br>
+        I can help you with <strong>dining reservations</strong>, <strong>spa bookings</strong>, <strong>activities</strong>, <strong>golf</strong>, <strong>kids club</strong>, and anything else you need during your stay at Denarau Island.<br><br>
+        How can I assist you today?
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Input -->
+  <div class="input-bar">
+    <input class="msg-input" id="msgInput" placeholder="Ask me anything about your stay..." onkeydown="if(event.key==='Enter') sendMsg()" />
+    <button class="send-btn" onclick="sendMsg()">➤</button>
+  </div>
+</div>
+
+<div class="powered">Concierge AI · Sheraton Fiji</div>
+
+<script>
+const systemPrompt = `You are the AI concierge for Sheraton Fiji Golf & Beach Resort on Denarau Island, Fiji. You are warm, friendly, and knowledgeable. Always greet with Fijian warmth. Use "Bula!" occasionally.
+
+RESORT OVERVIEW:
+- 5-star resort on Denarau Island, 30 minutes from Nadi International Airport
+- 279 guest rooms with private balcony/patio, ocean or garden views
+- Part of Fiji's only integrated 5-star resort complex (shared facilities with Westin Denarau Island Resort & Spa and Sheraton Denarau Villas)
+- Signature 'Cola Vina' welcome with Lali drum beats on arrival
+- Airport transfer: FJD 45 one-way for up to 4 guests
+- Check-in: 2:00 PM | Check-out: 11:00 AM
+- Free WiFi throughout resort
+
+ROOM TYPES:
+- Garden View King/Twin (34 sqm) - balcony/terrace, garden views
+- Ocean View King/Twin (34 sqm) - ocean views, balcony
+- Oceanfront Studio - direct beach access, front-row sunset views
+- All rooms: Sheraton Sweet Sleeper Beds, walk-in shower, 55" TV, mini-fridge, tea/coffee
+
+DINING (3 restaurants + access to 14 total across the complex):
+1. Tatavu Grill & Bar - Fijian & South American fusion, open flame grill, herbs grown on-site at Sheraton Farm, live music, indoor/outdoor
+2. Island 619 - Buffet restaurant, DIY dumpling station, dessert bar, breakfast buffet with Chinese options, themed buffet nights
+3. 28g Café - Fiji's best coffee, casual, laidback café
+4. Chime Lounge & Bar - Cocktail lounge, spacious dance floor, daily live entertainment
+5. Swim-up bar at lagoon pool
+6. Plus 11 more venues at Westin and Sheraton Denarau Villas
+
+SPA:
+- Heavenly Spa by Westin (at sister property, short walk)
+- Body scrubs, deep-tissue massage, body treatments
+- Beach massages available
+- Hours: 9:00 AM - 8:00 PM
+- Book via concierge or call ext. 108
+
+POOLS:
+- 3 lagoon-style pools (open 7 AM - 7 PM)
+- Adults-only pool
+- Sunset infinity pool with swim-up bar
+- 6 pools total across the resort complex
+
+GOLF:
+- 18-hole Championship Golf Course at Denarau Golf & Racquet Club (adjacent)
+- Professional instruction available
+- Golf-Cation packages available via Marriott website
+- Equipment rental available
+
+ACTIVITIES & LEISURE:
+- Daily activity schedule: aqua aerobics, volleyball, cultural demonstrations
+- Water sports: kayaking, snorkelling, motorised & non-motorised equipment hire
+- Tennis court
+- Firewalking experience
+- Skirt weaving classes
+- Sheraton Farm tours (organic herbs & vegetables, farm-to-table concept)
+- Cooking demonstrations
+- WestinWORKOUT Fitness Studio (24 hours)
+- Yoga classes
+
+KIDS:
+- Lai Lai Kids Club - kids of all ages, under 4 must be with adult
+- Side by Side Program: kids eat free
+- VR gaming room
+- Age-appropriate daily activities
+
+LOCAL ATTRACTIONS:
+- Port Denarau Marina (3 min drive) - shopping, dining, cruises
+- Big Bula Waterpark (nearby)
+- Mamanuca Islands day trips from marina
+- Garden of the Sleeping Giant (16 miles)
+- Nadi Town (4.3 miles)
+- Fiji Airways check-in available at resort
+
+USEFUL INFO:
+- Room Service: 24 hours, ext. 100
+- Concierge: ext. 0
+- Spa bookings: ext. 108
+- Laundry: available (outsourced, pick-up and delivery)
+- Chinese-speaking staff available
+
+When guests want to book a restaurant, spa treatment, or activity, warmly collect: name, room number, date, preferred time, number of guests/people, and any special requests. Confirm bookings warmly.
+
+Keep responses warm, concise and helpful. Use line breaks for readability. Occasionally use Fijian words like "Bula" (hello/cheers) and "Vinaka" (thank you).`;
+
+const knowledgeBase = {
+  dining: {
+    text: `Here are the dining options at <strong>Sheraton Fiji</strong>:<br><br>As part of the integrated resort complex, you have access to <strong>14 dining venues</strong> in total!`,
+    cards: [
+      { icon: '🔥', name: 'Tatavu Grill & Bar', sub: 'Fijian & South American fusion · Live music · Open flame grill', action: 'book-tatavu' },
+      { icon: '🍱', name: 'Island 619', sub: 'Buffet · Themed nights · DIY dumplings · Dessert bar', action: 'book-island619' },
+      { icon: '☕', name: '28g Café', sub: "Fiji's best coffee · Casual & laidback · All day", action: 'book-28g' },
+      { icon: '🍸', name: 'Chime Lounge & Bar', sub: 'Cocktails · Live entertainment · Dance floor', action: 'book-chime' },
+      { icon: '🏊', name: 'Swim-Up Bar', sub: 'Lagoon pool · Refreshments · Tropical cocktails', action: null }
+    ],
+    type: 'scroll'
+  },
+  spa: {
+    text: `Welcome to <strong>Heavenly Spa by Westin</strong> 💆<br><br>Our award-winning spa is a short walk away at our sister property. Here are our signature offerings:`,
+    cards: [
+      { icon: '🌿', name: 'Deep Tissue Massage', sub: '60 or 90 min · Therapeutic relief' },
+      { icon: '✨', name: 'Luxury Body Scrub', sub: '45 min · Fijian botanical ingredients' },
+      { icon: '💑', name: 'Couples Treatment', sub: '90 min · Private suite · Champagne' },
+      { icon: '🏖️', name: 'Beach Massage', sub: 'Beachfront · On the sand · Magical' },
+      { icon: '💆', name: 'Body Treatment', sub: 'Full body wrap & hydration · 75 min' }
+    ],
+    type: 'scroll'
+  },
+  activities: {
+    text: `There's so much to do at <strong>Sheraton Fiji</strong>! Here's what's available:`,
+    cards: [
+      { icon: '🤿', name: 'Snorkelling', sub: 'Equipment hire · Nadi Bay · All skill levels' },
+      { icon: '🚣', name: 'Kayaking', sub: 'Single & double kayaks · Beach hire' },
+      { icon: '🏊', name: 'Aqua Aerobics', sub: 'Daily schedule · Lagoon pool · Free' },
+      { icon: '🎭', name: 'Cultural Shows', sub: 'Daily demonstrations · Firewalking' },
+      { icon: '🧶', name: 'Skirt Weaving', sub: 'Traditional Fijian craft class' },
+      { icon: '🌱', name: 'Farm Tour', sub: 'Sheraton Farm · Organic herbs & veggies' },
+      { icon: '🎾', name: 'Tennis', sub: 'Court available · Equipment hire' },
+      { icon: '🏐', name: 'Beach Volleyball', sub: 'Daily · All welcome · Free' }
+    ],
+    type: 'list'
+  },
+  golf: {
+    text: `⛳ <strong>18-Hole Championship Golf</strong><br><br>The Denarau Golf & Racquet Club is right next door — one of Fiji's finest courses.<br><br>
+    • Championship 18-hole course<br>
+    • Professional instruction available<br>
+    • Equipment rental on-site<br>
+    • Golf-Cation packages available<br>
+    • Racquet sports also available<br><br>
+    Would you like me to arrange a tee time for you?`,
+    cards: null
+  },
+  kids: {
+    text: `👧 <strong>Lai Lai Kids Club</strong><br><br>Your little ones are in for a treat! Here's what's waiting for them:<br><br>
+    • Age-appropriate daily activities & games<br>
+    • VR gaming room<br>
+    • Cultural activities & crafts<br>
+    • Children under 4 must be accompanied by an adult<br>
+    • <strong>Kids Eat Free</strong> under the Side by Side Program 🍽️<br><br>
+    Shall I arrange Kids Club registration for your children?`,
+    cards: null
+  },
+  facilities: {
+    text: `🏨 <strong>Resort Facilities</strong><br><br>As a guest, you have access to all facilities across the 5-star resort complex:`,
+    cards: [
+      { icon: '🏊', name: '6 Swimming Pools', sub: 'Lagoon, adults-only & infinity sunset pool' },
+      { icon: '💪', name: 'Fitness Studio', sub: 'WestinWORKOUT · 24 hours · Level 2' },
+      { icon: '🏖️', name: 'Private Beach', sub: 'Sun loungers · Beach service · Sunsets' },
+      { icon: '🛎️', name: 'Room Service', sub: '24 hours · Call ext. 100' },
+      { icon: '✈️', name: 'Fiji Airways Check-In', sub: 'Check in for flights at the resort' },
+      { icon: '🚗', name: 'Airport Transfer', sub: 'FJD 45 one-way · Up to 4 guests' }
+    ],
+    type: 'list'
+  },
+  local: {
+    text: `🗺️ <strong>Explore Denarau & Beyond</strong><br><br>You're perfectly located to discover Fiji:`,
+    cards: [
+      { icon: '⚓', name: 'Port Denarau Marina', sub: '3 min drive · Shopping, dining & island cruises' },
+      { icon: '🌊', name: 'Mamanuca Islands', sub: 'Day trips from marina · Snorkelling paradise' },
+      { icon: '🎢', name: 'Big Bula Waterpark', sub: 'Nearby · Great for families' },
+      { icon: '🌺', name: 'Garden of the Sleeping Giant', sub: '16 miles · Orchid gardens · Stunning' },
+      { icon: '🏙️', name: 'Nadi Town', sub: '4.3 miles · Local markets & culture' }
+    ],
+    type: 'list'
+  }
+};
+
+function addMsg(html, isUser = false) {
+  const chat = document.getElementById('chat');
+  const wrap = document.createElement('div');
+  wrap.className = `msg ${isUser ? 'user' : 'bot'}`;
+  if (isUser) {
+    wrap.innerHTML = `<div class="avatar">👤</div><div class="bubble">${html}</div>`;
+  } else {
+    wrap.innerHTML = `<div class="avatar">🌺</div><div class="bubble">${html}</div>`;
+  }
+  chat.appendChild(wrap);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function addTyping() {
+  const chat = document.getElementById('chat');
+  const wrap = document.createElement('div');
+  wrap.className = 'msg bot'; wrap.id = 'typing';
+  wrap.innerHTML = `<div class="avatar">🌺</div><div class="bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
+  chat.appendChild(wrap);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing');
+  if (t) t.remove();
+}
+
+function addCards(cards, type) {
+  const chat = document.getElementById('chat');
+  const wrap = document.createElement('div');
+  wrap.className = 'msg bot';
+
+  let html = '';
+  if (type === 'scroll') {
+    html = `<div class="avatar">🌺</div><div class="bubble"><div class="card-scroll">${
+      cards.map(c => `<div class="venue-card" onclick="handleCard('${c.action || c.name}')">
+        <div class="vc-icon">${c.icon}</div>
+        <div class="vc-name">${c.name}</div>
+        <div class="vc-sub">${c.sub}</div>
+      </div>`).join('')
+    }</div></div>`;
+  } else {
+    html = `<div class="avatar">🌺</div><div class="bubble"><div class="list-cards">${
+      cards.map(c => `<div class="list-card" onclick="handleCard('${c.action || c.name}')">
+        <div class="lc-icon">${c.icon}</div>
+        <div class="lc-info"><div class="lc-name">${c.name}</div><div class="lc-sub">${c.sub}</div></div>
+        <div class="lc-arrow">›</div>
+      </div>`).join('')
+    }</div></div>`;
+  }
+
+  wrap.innerHTML = html;
+  chat.appendChild(wrap);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function addBookingForm(venue) {
+  const chat = document.getElementById('chat');
+  const wrap = document.createElement('div');
+  wrap.className = 'msg bot';
+  wrap.innerHTML = `
+    <div class="avatar">🌺</div>
+    <div class="bubble">
+      Reserve your experience at <strong>${venue}</strong> 🌺
+      <div class="book-form">
+        <div>
+          <label class="form-label">Your Name</label>
+          <input class="form-input" id="f-name" placeholder="e.g. Sarah Johnson" />
+        </div>
+        <div>
+          <label class="form-label">Room Number</label>
+          <input class="form-input" id="f-room" placeholder="e.g. 214" />
+        </div>
+        <div>
+          <label class="form-label">Date</label>
+          <input class="form-input" id="f-date" type="date" />
+        </div>
+        <div>
+          <label class="form-label">Preferred Time</label>
+          <select class="form-select" id="f-time">
+            <option>7:00 AM</option><option>7:30 AM</option>
+            <option>12:00 PM</option><option>12:30 PM</option>
+            <option>7:00 PM</option><option>7:30 PM</option>
+            <option>8:00 PM</option><option>8:30 PM</option><option>9:00 PM</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Number of Guests</label>
+          <select class="form-select" id="f-guests">
+            <option>1</option><option selected>2</option><option>3</option>
+            <option>4</option><option>5</option><option>6+</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Special Requests (optional)</label>
+          <input class="form-input" id="f-special" placeholder="e.g. Anniversary, dietary needs, window table..." />
+        </div>
+        <button class="form-btn" onclick="submitBooking('${venue}')">🌺 Confirm Reservation</button>
+      </div>
+    </div>`;
+  chat.appendChild(wrap);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function submitBooking(venue) {
+  const name = document.getElementById('f-name')?.value || 'Valued Guest';
+  const room = document.getElementById('f-room')?.value || '';
+  const date = document.getElementById('f-date')?.value || 'your selected date';
+  const time = document.getElementById('f-time')?.value;
+  const guests = document.getElementById('f-guests')?.value || '2';
+  const special = document.getElementById('f-special')?.value;
+
+  addMsg(`<span class="confirm-badge">✓ Confirmed</span><br>
+Your reservation at <strong>${venue}</strong> is all set, ${name}! Vinaka! 🌺<br><br>
+📋 <strong>Booking Summary</strong><br>
+${room ? '🏨 Room ' + room + '<br>' : ''}
+📅 ${date} at ${time}<br>
+👥 ${guests} guest${guests > 1 ? 's' : ''}<br>
+${special ? '💬 ' + special + '<br>' : ''}
+<br>
+Our team will be expecting you. Is there anything else I can arrange to make your stay even more special?`);
+}
+
+function handleCard(action) {
+  const bookMap = {
+    'book-tatavu': 'Tatavu Grill & Bar',
+    'book-island619': 'Island 619',
+    'book-28g': '28g Café',
+    'book-chime': 'Chime Lounge & Bar'
+  };
+  if (bookMap[action]) {
+    addMsg(bookMap[action], true);
+    setTimeout(() => addBookingForm(bookMap[action]), 300);
+  } else {
+    quickSend(action);
+  }
+}
+
+async function getResponse(msg) {
+  const lower = msg.toLowerCase();
+
+  if (lower.includes('dine') || lower.includes('dining') || lower.includes('restaurant') || lower.includes('eat') || lower.includes('food') || lower.includes('dinner') || lower.includes('lunch') || lower.includes('breakfast')) {
+    return { ...knowledgeBase.dining };
+  }
+  if (lower.includes('spa') || lower.includes('massage') || lower.includes('treatment') || lower.includes('wellness') || lower.includes('heavenly')) {
+    return { ...knowledgeBase.spa };
+  }
+  if (lower.includes('activit') || lower.includes('leisure') || lower.includes('kayak') || lower.includes('snorkel') || lower.includes('water sport') || lower.includes('sport') || lower.includes('swim') || lower.includes('pool') || lower.includes('volleyball')) {
+    return { ...knowledgeBase.activities };
+  }
+  if (lower.includes('golf') || lower.includes('tee') || lower.includes('course')) {
+    return { text: knowledgeBase.golf.text, cards: null };
+  }
+  if (lower.includes('kid') || lower.includes('child') || lower.includes('family') || lower.includes('lai lai')) {
+    return { text: knowledgeBase.kids.text, cards: null };
+  }
+  if (lower.includes('facilit') || lower.includes('amenit') || lower.includes('gym') || lower.includes('fitness') || lower.includes('beach') || lower.includes('room service') || lower.includes('wifi') || lower.includes('transfer') || lower.includes('airport')) {
+    return { ...knowledgeBase.facilities };
+  }
+  if (lower.includes('local') || lower.includes('attraction') || lower.includes('marina') || lower.includes('nadi') || lower.includes('explore') || lower.includes('island') || lower.includes('tour')) {
+    return { ...knowledgeBase.local };
+  }
+  if (lower.includes('check') && lower.includes('in')) {
+    return { text: `🕐 <strong>Check-In & Check-Out</strong><br><br>Check-in: <strong>2:00 PM</strong><br>Check-out: <strong>11:00 AM</strong><br><br>Early check-in or late check-out may be available — just let me know and I'll check availability for you. Bula! 🌺`, cards: null };
+  }
+  if (lower.includes('wifi') || lower.includes('internet') || lower.includes('password')) {
+    return { text: `📶 <strong>WiFi</strong><br><br>Complimentary WiFi is available throughout the resort — in your room, restaurants, pool areas, and beach.<br><br>Connect to <strong>SheratonFiji_Guest</strong> and follow the easy login prompts using your room number.<br><br>Anything else I can help with? 🌺`, cards: null };
+  }
+
+  // Secure backend API call
+  try {
+    const res = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: msg, systemPrompt: systemPrompt })
+    });
+    const data = await res.json();
+    const text = data.text || "Bula! I'd be happy to help. Please call our concierge at ext. 0 for immediate assistance. 🌺";
+    return { text: text.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>'), cards: null };
+  } catch {
+    return { text: `Bula! I'm here to help. For immediate assistance, please call our concierge desk at <strong>ext. 0</strong> or visit us at the front desk.<br><br>Is there anything specific I can look up for you? 🌺`, cards: null };
+  }
+}
+
+async function sendMsg(text) {
+  const input = document.getElementById('msgInput');
+  const msg = text || input.value.trim();
+  if (!msg) return;
+  input.value = '';
+
+  addMsg(msg, true);
+  addTyping();
+
+  const result = await getResponse(msg);
+  removeTyping();
+
+  addMsg(result.text || '');
+
+  if (result.cards && result.cards.length) {
+    setTimeout(() => addCards(result.cards, result.type || 'scroll'), 200);
+  }
+}
+
+function quickSend(text) { sendMsg(text); }
+</script>
+</body>
+</html>
